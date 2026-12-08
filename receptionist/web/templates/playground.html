@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Playground{% endblock %}
+{% block content %}
+<h1>Playground</h1>
+<p class="muted" style="max-width: 640px">
+  Chat with the receptionist without a WhatsApp number. Messages go through exactly the same
+  pipeline as the webhook (guardrails, agent, tools, database), and the conversation appears in
+  the dashboard like any other. Replies go out through the configured transport.
+</p>
+<form class="panel" method="post" action="/admin/playground" style="padding: 18px; max-width: 640px; display: grid; gap: 12px">
+  <label>Phone number<input name="phone" value="971500000001" required></label>
+  <label>WhatsApp profile name<input name="name" value="Demo Customer"></label>
+  <label>Message<textarea name="text" rows="3" required dir="auto" placeholder="Hi, how much is teeth whitening? / كم سعر تبييض الأسنان؟"></textarea></label>
+  <div><button class="primary">Send</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Conversations{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="panel stat"><b>{{ stats.conversations }}</b><span>Conversations</span></div>
+  <div class="panel stat"><b style="color: var(--warn)">{{ stats.handoffs }}</b><span>Waiting for staff</span></div>
+  <div class="panel stat"><b>{{ stats.upcoming }}</b><span>Upcoming appointments</span></div>
+  <div class="panel stat"><b>{{ stats.leads }}</b><span>Leads captured</span></div>
+</div>
+
+<div class="panel">
+  {% if conversations %}
+  <table>
+    <tr><th>Customer</th><th>Status</th><th>Last message</th><th>Updated</th></tr>
+    {% for conv in conversations %}
+    {% set m = last.get(conv.id) %}
+    <tr>
+      <td>
+        <a class="row" href="/admin/conversations/{{ conv.id }}">{{ conv.customer_name or "Unknown" }}</a><br>
+        <span class="muted">+{{ conv.phone }}</span>
+      </td>
+      <td>
+        <span class="pill {{ conv.status }}">{{ "Needs staff" if conv.status == "handoff" else "AI" }}</span>
+        {% if conv.handoff_reason %}<div class="muted" style="font-size: 12px; max-width: 220px">{{ conv.handoff_reason }}</div>{% endif %}
+      </td>
+      <td class="clip">{% if m %}<span class="muted">{{ m.role }}:</span> {{ m.content }}{% endif %}</td>
+      <td class="muted">{{ local(conv.updated_at) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty">No conversations yet. Send a WhatsApp message or try the <a href="/admin/playground">playground</a>.</div>
+  {% endif %}
+</div>
+{% endblock %}

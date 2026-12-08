@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · {{ clinic.name }}</title>
+  <style>
+    :root {
+      --bg: #f4f5f2; --panel: #ffffff; --ink: #1b1f1d; --muted: #6b726e; --line: #e3e6e1;
+      --brand: #0d7a5f; --brand-soft: #e3f3ed; --warn: #b4541a; --warn-soft: #fbeee4;
+      --user: #ffffff; --bot: #dcf5e6; --staff: #e6edfb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+           background: var(--bg); color: var(--ink); }
+    header { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { max-width: 1100px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 24px; align-items: center; }
+    .brand { font-weight: 650; display: flex; gap: 8px; align-items: center; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); }
+    nav a { color: var(--muted); text-decoration: none; margin-right: 16px; }
+    nav a.active, nav a:hover { color: var(--ink); }
+    main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+    h1 { font-size: 20px; margin: 0 0 16px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat { padding: 14px 16px; }
+    .stat b { display: block; font-size: 24px; }
+    .stat span { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+    tr:last-child td { border-bottom: 0; }
+    a.row { color: inherit; text-decoration: none; font-weight: 600; }
+    .muted { color: var(--muted); }
+    .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill.bot, .pill.booked { background: var(--brand-soft); color: var(--brand); }
+    .pill.handoff { background: var(--warn-soft); color: var(--warn); }
+    .pill.cancelled { background: #eee; color: #777; }
+    .clip { max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    button, .btn { font: inherit; border: 1px solid var(--line); background: var(--panel); border-radius: 8px;
+                   padding: 7px 14px; cursor: pointer; color: var(--ink); }
+    button.primary { background: var(--brand); border-color: var(--brand); color: white; }
+    input, textarea { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+    .empty { padding: 28px; text-align: center; color: var(--muted); }
+    @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    {% block style %}{% endblock %}
+  </style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><span class="dot"></span>{{ clinic.name }} · AI Receptionist</div>
+    <nav>
+      {% set path = request.url.path %}
+      <a href="/admin" class="{{ 'active' if path == '/admin' or path.startswith('/admin/conversations') }}">Conversations</a>
+      <a href="/admin/appointments" class="{{ 'active' if path.startswith('/admin/appointments') }}">Appointments</a>
+      <a href="/admin/leads" class="{{ 'active' if path.startswith('/admin/leads') }}">Leads</a>
+      <a href="/admin/playground" class="{{ 'active' if path.startswith('/admin/playground') }}">Playground</a>
+    </nav>
+  </div>
+</header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>
