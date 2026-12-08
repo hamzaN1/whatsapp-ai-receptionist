@@ -1,0 +1,32 @@
+{
+  "name": "Al Noor Dental Clinic",
+  "timezone": "Asia/Dubai",
+  "address": "Office 1204, Cluster D, Jumeirah Lake Towers, Dubai (demo address)",
+  "phone": "+971 4 000 0000",
+  "slot_minutes": 30,
+  "min_notice_minutes": 60,
+  "opening_hours": {
+    "mon": ["09:00", "21:00"],
+    "tue": ["09:00", "21:00"],
+    "wed": ["09:00", "21:00"],
+    "thu": ["09:00", "21:00"],
+    "fri": ["14:00", "21:00"],
+    "sat": ["09:00", "21:00"],
+    "sun": null
+  },
+  "services": [
+    {"id": "checkup", "name": "Check-up & consultation", "name_ar": "فحص واستشارة", "duration_min": 30, "price_aed": 250},
+    {"id": "cleaning", "name": "Scaling & polishing (cleaning)", "name_ar": "تنظيف الأسنان", "duration_min": 45, "price_aed": 450},
+    {"id": "whitening", "name": "In-chair teeth whitening", "name_ar": "تبييض الأسنان", "duration_min": 90, "price_aed": 1800},
+    {"id": "filling", "name": "Composite filling", "name_ar": "حشوة تجميلية", "duration_min": 60, "price_aed": 600},
+    {"id": "root_canal", "name": "Root canal treatment (consult + first session)", "name_ar": "علاج العصب", "duration_min": 90, "price_aed": 2200},
+    {"id": "implant_consult", "name": "Implant consultation with 3D scan", "name_ar": "استشارة زراعة الأسنان", "duration_min": 45, "price_aed": 500},
+    {"id": "ortho_consult", "name": "Braces / clear aligner consultation", "name_ar": "استشارة تقويم الأسنان", "duration_min": 45, "price_aed": 300},
+    {"id": "kids_checkup", "name": "Children's check-up (under 12)", "name_ar": "فحص الأطفال", "duration_min": 30, "price_aed": 200}
+  ],
+  "doctors": [
+    {"id": "dr-sara", "name": "Dr. Sara Haddad", "title": "General & cosmetic dentist", "services": ["checkup", "cleaning", "whitening", "filling", "kids_checkup"], "days": ["mon", "tue", "wed", "thu", "sat"]},
+    {"id": "dr-omar", "name": "Dr. Omar Rashid", "title": "Endodontist & implantologist", "services": ["checkup", "filling", "root_canal", "implant_consult"], "days": ["mon", "wed", "fri", "sat"]},
+    {"id": "dr-lina", "name": "Dr. Lina Farouk", "title": "Orthodontist", "services": ["checkup", "ortho_consult", "kids_checkup"], "days": ["tue", "thu", "fri", "sat"]}
+  ]
+}
