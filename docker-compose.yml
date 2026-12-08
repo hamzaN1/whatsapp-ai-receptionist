@@ -1,0 +1,18 @@
+services:
+  receptionist:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/state/receptionist.db
+      INDEX_PATH: /app/state/index.npz
+    ports:
+      - "8000:8000"
+    volumes:
+      - state:/app/state
+      # edit the clinic's knowledge base without rebuilding the image
+      - ./data/knowledge:/app/data/knowledge:ro
+      - ./data/clinic.json:/app/data/clinic.json:ro
+    restart: unless-stopped
+
+volumes:
+  state:
