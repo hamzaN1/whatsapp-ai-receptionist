@@ -1,16 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Playground{% endblock %}
-{% block content %}
-<h1>Playground</h1>
-<p class="muted" style="max-width: 640px">
-  Chat with the receptionist without a WhatsApp number. Messages go through exactly the same
-  pipeline as the webhook (guardrails, agent, tools, database), and the conversation appears in
-  the dashboard like any other. Replies go out through the configured transport.
-</p>
-<form class="panel" method="post" action="/admin/playground" style="padding: 18px; max-width: 640px; display: grid; gap: 12px">
-  <label>Phone number<input name="phone" value="971500000001" required></label>
-  <label>WhatsApp profile name<input name="name" value="Demo Customer"></label>
-  <label>Message<textarea name="text" rows="3" required dir="auto" placeholder="Hi, how much is teeth whitening? / كم سعر تبييض الأسنان؟"></textarea></label>
-  <div><button class="primary">Send</button></div>
-</form>
+{% block title %}Test the bot{% endblock %}
+{% block style %}
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+  form.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 22px; display: grid; gap: 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .tries h2 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+  .tries button { display: block; width: 100%; text-align: left; margin-bottom: 8px; font-weight: 400; background: transparent; }
+  .tries button:hover { background: var(--surface); }
+  @media (max-width: 760px) { .split, .pair { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <h1>Test the bot</h1>
+  <p class="lede">Send a message as if you were a customer. It goes through exactly the same steps as a real WhatsApp message, and the chat appears in the inbox.</p>
+  <div class="split">
+    <form class="card" method="post" action="/admin/playground">
+      <div class="pair">
+        <label>Phone number<input name="phone" value="971500000001" inputmode="tel" required></label>
+        <label>WhatsApp name<input name="name" value="Test Customer"></label>
+      </div>
+      <label>Message<textarea name="text" rows="4" dir="auto" required placeholder="Hi, how much is teeth whitening?"></textarea></label>
+      <div><button class="solid">Send as customer</button></div>
+    </form>
+    <div class="tries">
+      <h2>Things to try</h2>
+      <button type="button">Do you take Daman insurance?</button>
+      <button type="button">Can I book a cleaning on Saturday morning?</button>
+      <button type="button" dir="rtl" lang="ar">كم سعر تقويم الأسنان الشفاف؟</button>
+      <button type="button">I'd like to talk to a person</button>
+    </div>
+  </div>
+</main>
+<script>
+  document.querySelectorAll('.tries button').forEach(b => b.addEventListener('click', () => {
+    const t = document.querySelector('textarea[name=text]'); t.value = b.textContent; t.focus();
+  }));
+</script>
 {% endblock %}

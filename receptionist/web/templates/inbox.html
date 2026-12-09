@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}{{ (conv.customer_name or '+' ~ conv.phone) if conv else 'Inbox' }}{% endblock %}
+{% block style %}
+  .inbox { display: grid; grid-template-columns: 320px minmax(0, 1fr) 290px; height: calc(100vh - 56px); }
+  .inbox.empty { grid-template-columns: 320px minmax(0, 1fr); }
+
+  /* chat list */
+  .list { background: var(--surface); border-right: 1px solid var(--rule); overflow-y: auto; }
+  .group { padding: 18px 18px 6px; font-size: 13px; font-weight: 600; color: var(--spruce-soft); }
+  .group.alert { color: var(--coral); }
+  .chat { display: block; padding: 11px 18px; text-decoration: none; border-left: 3px solid transparent; }
+  .chat:hover { background: var(--porcelain); }
+  .chat[aria-current=page] { background: var(--mint); border-left-color: var(--spruce); }
+  .chat.waiting { border-left-color: var(--coral); }
+  .chat .row { display: flex; justify-content: space-between; gap: 8px; }
+  .chat b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat time { font-size: 12px; color: var(--spruce-soft); flex: none; }
+  .chat p { margin: 2px 0 0; font-size: 13.5px; color: var(--spruce-soft); overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap; }
+  .chat .why { color: var(--coral); white-space: normal; }
+  .nochats { padding: 24px 18px; color: var(--spruce-soft); font-size: 14px; }
+
+  /* thread */
+  .thread { display: flex; flex-direction: column; min-height: 0; background: var(--porcelain); }
+  .thread-head { padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--rule);
+                 display: flex; align-items: center; gap: 16px; }
+  .thread-head h2 { font-size: 17px; margin: 0; font-weight: 600; }
+  .thread-head .who { flex: 1; }
+  .thread-head .state { font-size: 13px; color: var(--spruce-soft); }
+  .thread-head .state.paused { color: var(--coral); }
+  .messages { flex: 1; overflow-y: auto; padding: 20px 24px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .day { align-self: center; font-size: 12px; color: var(--spruce-soft); padding: 8px 0; }
+  .msg { max-width: min(68%, 560px); padding: 8px 12px 6px; border-radius: 12px; background: var(--surface);
+         box-shadow: 0 1px 0 rgba(23,51,45,.08); }
+  .msg .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg time { display: block; text-align: right; font-size: 11.5px; color: var(--spruce-soft); margin-top: 2px; }
+  .msg.user { align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.assistant { align-self: flex-end; background: var(--mint); border-bottom-right-radius: 4px; }
+  .msg.staff { align-self: flex-end; background: var(--saffron-tint); border-bottom-right-radius: 4px; }
+  .msg .by { display: block; font-size: 12px; font-weight: 600; color: var(--saffron); margin-bottom: 2px; }
+
+  /* tool calls: quiet notes on the bot's side of the thread */
+  .note { align-self: flex-end; max-width: min(68%, 560px); font-size: 13px; color: var(--spruce-soft); }
+  .note summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: baseline; padding: 2px 4px; }
+  .note summary::-webkit-details-marker { display: none; }
+  .note summary::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7fa79c; flex: none;
+                          transform: translateY(-1px); }
+  .note.failed summary::before { background: var(--coral); }
+  .note .what { font-weight: 500; color: var(--spruce); }
+  .note .fact { overflow: hidden; text-overflow: ellipsis; }
+  .note[open] { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 8px 8px; }
+  .note pre { margin: 8px 4px 0; font: 12px/1.45 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap;
+              overflow-wrap: anywhere; color: var(--spruce); max-height: 260px; overflow-y: auto; }
+  .note pre + pre { border-top: 1px dashed var(--rule); padding-top: 8px; }
+
+  .composer { padding: 12px 24px 16px; background: var(--surface); border-top: 1px solid var(--rule); }
+  .composer form { display: flex; gap: 10px; align-items: flex-end; }
+  .composer textarea { resize: none; min-height: 42px; max-height: 140px; }
+  .composer p { margin: 6px 0 0; font-size: 12.5px; color: var(--spruce-soft); }
+
+  /* context */
+  .context { background: var(--surface); border-left: 1px solid var(--rule); overflow-y: auto; padding: 20px; }
+  .context section + section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .context h3 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--spruce-soft); }
+  .handoff { background: var(--coral-tint); color: #7c2512; border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .handoff b { display: block; margin-bottom: 2px; }
+  .appt { padding: 8px 0; }
+  .appt + .appt { border-top: 1px dashed var(--rule); }
+  .appt .when { font-weight: 600; }
+  .appt.cancelled .when { text-decoration: line-through; color: var(--spruce-soft); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; margin: 0; }
+  .facts dt { color: var(--spruce-soft); }
+  .facts dd { margin: 0; }
+
+  .welcome { margin: auto; max-width: 420px; text-align: center; padding: 24px; }
+  .welcome h2 { font-size: 20px; margin: 0 0 8px; font-weight: 600; }
+  .welcome p { color: var(--spruce-soft); margin: 0 0 6px; }
+
+  @media (max-width: 1100px) { .inbox { grid-template-columns: 280px minmax(0, 1fr); } .context { display: none; } }
+  @media (max-width: 720px) {
+    .inbox, .inbox.empty { grid-template-columns: 1fr; height: auto; }
+    .list { {{ 'display: none;' if conv else '' }} border-right: 0; }
+    .thread { min-height: calc(100vh - 56px); }
+    .msg, .note { max-width: 88%; }
+  }
+{% endblock %}
+{% block body %}
+<div class="inbox {{ 'empty' if not conv }}">
+  <aside class="list" aria-label="Conversations">
+    {% if waiting %}
+      <div class="group alert">Waiting for staff</div>
+      {% for c in waiting %}
+        <a class="chat waiting" href="/admin/conversations/{{ c.id }}" {% if conv and conv.id == c.id %}aria-current="page"{% endif %}>
+          <div class="row"><b>{{ c.customer_name or '+' ~ c.phone }}</b><time>{{ when(c.updated_at) }}</time></div>
+          <p class="why">{{ c.handoff_reason or 'Needs a reply' }}</p>
+        </a>
+      {% endfor %}
+    {% endif %}
+    {% if handled %}
+      <div class="group">Handled by the bot</div>
+      {% for c in handled %}{% set m = last.get(c.id) %}
+        <a class="chat" href="/admin/conversations/{{ c.id }}" {% if conv and conv.id == c.id %}aria-current="page"{% endif %}>
+          <div class="row"><b>{{ c.customer_name or '+' ~ c.phone }}</b><time>{{ when(c.updated_at) }}</time></div>
+          <p dir="auto">{% if m and m.role == 'assistant' %}Bot: {% elif m and m.role == 'staff' %}You: {% endif %}{{ m.content if m else '' }}</p>
+        </a>
+      {% endfor %}
+    {% endif %}
+    {% if not waiting and not handled %}
+      <p class="nochats">No chats yet. Messages sent to the clinic's WhatsApp number appear here, or you can <a href="/admin/playground">test the bot</a> yourself.</p>
+    {% endif %}
+  </aside>
+
+  {% if not conv %}
+    <section class="thread">
+      <div class="welcome">
+        {% if waiting %}
+          <h2>{{ waiting | length }} chat{{ 's' if waiting | length != 1 }} waiting for you</h2>
+          <p>The bot has stepped back from these and won't reply until you do or you hand them back.</p>
+        {% else %}
+          <h2>Nothing needs you right now</h2>
+          <p>The bot is answering every chat. Anything it can't handle will appear at the top of the list.</p>
+        {% endif %}
+        <p>{{ upcoming }} upcoming appointment{{ 's' if upcoming != 1 }}, {{ lead_count }} lead{{ 's' if lead_count != 1 }} captured.</p>
+      </div>
+    </section>
+  {% else %}
+    <section class="thread" aria-label="Conversation">
+      <div class="thread-head">
+        <div class="who">
+          <h2>{{ conv.customer_name or 'Unknown customer' }}</h2>
+          {% if conv.status == 'handoff' %}
+            <div class="state paused">The bot is paused. You're handling this chat.</div>
+          {% else %}
+            <div class="state">The bot is answering this chat.</div>
+          {% endif %}
+        </div>
+        <form method="post" action="/admin/conversations/{{ conv.id }}/status">
+          {% if conv.status == 'handoff' %}
+            <input type="hidden" name="status" value="bot"><button>Hand back to the bot</button>
+          {% else %}
+            <input type="hidden" name="status" value="handoff"><button>Take over</button>
+          {% endif %}
+        </form>
+      </div>
+
+      <div class="messages">
+        {% for item in timeline %}
+          {% set d = when(item.obj.created_at) %}
+          {% if item.kind == 'message' %}
+            {% set m = item.obj %}
+            <div class="msg {{ m.role }}">
+              {% if m.role == 'staff' %}<span class="by">Staff</span>{% endif %}
+              <div class="text" dir="auto">{{ m.content }}</div>
+              <time>{{ d }}</time>
+            </div>
+          {% else %}
+            <details class="note {{ 'failed' if item.failed }}">
+              <summary><span class="what">{{ item.label }}</span><span class="fact">{{ item.summary }}</span></summary>
+              <pre>{{ item.obj.name }}({{ item.args }})</pre>
+              <pre>{{ item.result }}</pre>
+            </details>
+          {% endif %}
+        {% endfor %}
+        <span id="end"></span>
+      </div>
+
+      <div class="composer">
+        <form method="post" action="/admin/conversations/{{ conv.id }}/reply">
+          <textarea name="text" rows="1" dir="auto" aria-label="Reply" placeholder="Write a reply to {{ (conv.customer_name or 'the customer').split(' ')[0] }}" required></textarea>
+          <button class="solid">Send</button>
+        </form>
+        <p>{{ 'Replies go straight to their WhatsApp.' if conv.status == 'handoff' else 'Sending a reply pauses the bot for this chat.' }}</p>
+      </div>
+    </section>
+
+    <aside class="context" aria-label="Customer details">
+      {% if conv.status == 'handoff' %}
+      <section>
+        <div class="handoff"><b>Why the bot stepped back</b>{{ conv.handoff_reason or 'Staff took over.' }}</div>
+      </section>
+      {% endif %}
+      <section>
+        <h3>Customer</h3>
+        <dl class="facts">
+          <dt>WhatsApp</dt><dd>+{{ conv.phone }}</dd>
+          <dt>Name</dt><dd>{{ conv.customer_name or 'Not shared' }}</dd>
+          <dt>First message</dt><dd>{{ when(conv.created_at) }}</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Appointments</h3>
+        {% for a in appointments %}
+          <div class="appt {{ a.status }}">
+            <div class="when">{{ a.start_at.strftime('%a ') ~ a.start_at.day ~ a.start_at.strftime(' %b, %H:%M') }}</div>
+            <div class="muted">{{ services[a.service_id].name if a.service_id in services else a.service_id }}</div>
+            <div class="muted">{{ doctors[a.doctor_id].name if a.doctor_id in doctors else a.doctor_id }}, ref {{ a.reference }}{{ ', cancelled' if a.status == 'cancelled' }}</div>
+          </div>
+        {% else %}
+          <p class="muted" style="margin:0">None booked.</p>
+        {% endfor %}
+      </section>
+      {% if leads %}
+      <section>
+        <h3>Sales leads</h3>
+        {% for l in leads %}<p style="margin:0 0 6px"><b>{{ l.interest }}</b><br><span class="muted">{{ l.notes or 'No notes' }}</span></p>{% endfor %}
+      </section>
+      {% endif %}
+    </aside>
+  {% endif %}
+</div>
+<script>
+  // open each thread at its latest message
+  const box = document.querySelector('.messages'); if (box) box.scrollTop = box.scrollHeight;
+  // Enter sends, Shift+Enter adds a line
+  const ta = document.querySelector('.composer textarea');
+  if (ta) ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ta.form.requestSubmit(); } });
+</script>
+{% endblock %}

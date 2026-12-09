@@ -1,23 +1,32 @@
 {% extends "base.html" %}
 {% block title %}Leads{% endblock %}
-{% block content %}
-<h1>Leads</h1>
-<div class="panel">
+{% block style %}
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 12px 16px; vertical-align: top; }
+  th { font-size: 13px; font-weight: 600; color: var(--spruce-soft); border-bottom: 1px solid var(--rule); background: #f8faf9; }
+  tr + tr td { border-top: 1px solid var(--rule); }
+  td.when { white-space: nowrap; color: var(--spruce-soft); }
+  .synced { font-size: 13px; color: var(--spruce-soft); }
+  .empty { padding: 40px; text-align: center; color: var(--spruce-soft); background: var(--surface); border: 1px dashed var(--rule); border-radius: 12px; }
+{% endblock %}
+{% block body %}
+<main class="page">
+  <h1>Leads</h1>
+  <p class="lede">People who asked about a treatment but didn't book. Call them back while they're still deciding.</p>
   {% if rows %}
   <table>
-    <tr><th>Captured</th><th>Name</th><th>Interest</th><th>Notes</th><th>Sheet sync</th></tr>
+    <tr><th>Name</th><th>Interested in</th><th>Notes</th><th>Captured</th></tr>
     {% for l in rows %}
     <tr>
-      <td class="muted">{{ local(l.created_at) }}</td>
-      <td>{% if l.conversation_id %}<a class="row" href="/admin/conversations/{{ l.conversation_id }}">{{ l.name }}</a>{% else %}{{ l.name }}{% endif %}<br><span class="muted">+{{ l.phone }}</span></td>
+      <td>{% if l.conversation_id %}<a href="/admin/conversations/{{ l.conversation_id }}"><b>{{ l.name }}</b></a>{% else %}<b>{{ l.name }}</b>{% endif %}<br><span class="muted">+{{ l.phone }}</span></td>
       <td>{{ l.interest }}</td>
-      <td dir="auto">{{ l.notes }}</td>
-      <td>{{ "✓" if l.synced else "—" }}</td>
+      <td dir="auto">{{ l.notes or '' }}</td>
+      <td class="when">{{ when(l.created_at) }}<br><span class="synced">{{ 'In Google Sheets' if l.synced else 'Not synced' }}</span></td>
     </tr>
     {% endfor %}
   </table>
   {% else %}
-  <div class="empty">No leads yet.</div>
+  <div class="empty">No leads yet. When someone asks about implants, aligners, veneers or whitening without booking, the bot saves them here.</div>
   {% endif %}
-</div>
+</main>
 {% endblock %}

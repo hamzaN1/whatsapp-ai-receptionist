@@ -1,15 +1,19 @@
 # WhatsApp AI Receptionist
 
-A bilingual (English / Arabic) **AI receptionist for WhatsApp**, built for a fictional Dubai dental clinic. It answers questions from the clinic's knowledge base (RAG), checks real availability and **books appointments**, captures **sales leads** to Google Sheets, and **hands conversations to a human** when it should. Staff get a dashboard that shows each conversation together with the tool calls the agent made.
+A bilingual (English / Arabic) **AI receptionist for WhatsApp**, built for a fictional Dubai dental clinic. It answers questions from the clinic's knowledge base (RAG), checks real availability and **books appointments**, captures **sales leads** to Google Sheets, and **hands conversations to a human** when it should. Staff get an inbox that shows each conversation together with what the bot did and why it handed a chat over.
 
 ![CI](https://github.com/hamzaN1/whatsapp-ai-receptionist/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 <p align="center">
-  <img src="docs/conversation.png" width="720" alt="Conversation view with tool-call trace">
-  <br><sub>Staff view of a booking conversation, with the agent's tool calls inline (demo data)</sub>
+  <img src="docs/inbox.png" width="860" alt="Staff inbox: chats waiting for staff, the conversation with the bot's actions inline, and the customer's appointments">
+  <br><sub>Staff inbox. Chats the bot handed over sit at the top with the reason; the bot's actions show inline in plain words (demo conversation)</sub>
 </p>
+
+| Handoff in Arabic | Appointment book |
+|---|---|
+| <img src="docs/handoff.png" alt="A chat the bot handed to staff, with the reason shown"> | <img src="docs/appointments.png" alt="Appointments grouped by day"> |
 
 ## What it does
 
